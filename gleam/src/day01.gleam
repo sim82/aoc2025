@@ -5,7 +5,7 @@ import gleam/string
 import simplifile
 
 pub fn main() -> Nil {
-  let assert Ok(f) = simplifile.read("input/day01.txt")
+  let assert Ok(f) = simplifile.read("input/day01_1.txt")
 
   let input =
     f
