@@ -125,6 +125,7 @@ fn to_quadrant(p: Vec2) -> Int {
 }
 
 fn draw(s: Set(Vec2)) {
+  // (0..h-1)
   list.range(0, h - 1)
   |> list.map(fn(y) {
     list.range(0, w - 1)
