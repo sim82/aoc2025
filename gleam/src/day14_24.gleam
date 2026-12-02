@@ -126,9 +126,11 @@ fn to_quadrant(p: Vec2) -> Int {
 
 fn draw(s: Set(Vec2)) {
   // (0..h-1)
-  list.range(0, h - 1)
+  int.range(from: 0, to: h, with: [], run: list.prepend)
+  |> list.reverse
   |> list.map(fn(y) {
-    list.range(0, w - 1)
+    int.range(from: 0, to: w, with: [], run: list.prepend)
+    |> list.reverse
     |> list.map(fn(x) {
       case set.contains(s, Vec2(x, y)) {
         True -> "X"

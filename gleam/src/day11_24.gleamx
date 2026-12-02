@@ -13,8 +13,7 @@ pub fn main() -> Nil {
     f |> string.trim |> string.split(" ") |> list.try_map(int.parse) |> echo
 
   let s1 =
-    list.range(1, 25)
-    |> list.fold(stones, fn(acc, i) {
+    int.range(from: 1, to: 26, with: stones, run: fn(acc, i) {
       echo i
       acc |> list_evolve
     })

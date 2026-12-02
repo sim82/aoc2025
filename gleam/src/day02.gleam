@@ -20,7 +20,8 @@ pub fn main() -> Nil {
     })
     |> list.flat_map(fn(r) {
       let #(start, end) = r
-      list.range(start, end)
+      int.range(from: start, to: end + 1, with: [], run: list.prepend)
+      |> list.reverse
     })
     |> list.map(int.to_string)
 
@@ -41,7 +42,8 @@ pub fn main() -> Nil {
       l > 1
       && {
         let l2 = string.length(s) / 2
-        list.range(1, l2)
+        int.range(from: 1, to: l2 + 1, with: [], run: list.prepend)
+        |> list.reverse
         |> list.any(fn(i) {
           let r = {
             s |> string.slice(0, i) |> string.repeat(l / i)

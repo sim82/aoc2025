@@ -94,8 +94,7 @@ pub fn variations(chars: List(String), length: Int) -> List(String) {
     0 -> []
     1 -> chars
     _ -> {
-      list.range(1, length - 1)
-      |> list.fold(from: chars, with: fn(acc, _) {
+      int.range(from: 1, to: length, with: chars, run: fn(acc, _) {
         list.flat_map(acc, fn(stem) {
           list.map(chars, fn(char) { stem <> char })
         })

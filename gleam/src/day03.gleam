@@ -52,7 +52,8 @@ pub fn main() -> Nil {
   let s2 =
     input
     |> list.map(fn(l) {
-      list.range(12, 1)
+      int.range(from: 12, to: 0, with: [], run: list.prepend)
+      |> list.reverse
       |> list.scan(#(l, 0), fn(acc, end) {
         let #(l, _) = acc
         let end = list.length(l) - end

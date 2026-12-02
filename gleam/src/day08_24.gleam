@@ -89,9 +89,11 @@ pub fn main() -> Nil {
   echo s2
 
   let s2_nodes = s2_nodes |> set.from_list
-  list.range(0, h - 1)
+  int.range(from: 0, to: h, with: [], run: list.prepend)
+  |> list.reverse
   |> list.map(fn(y) {
-    list.range(0, w - 1)
+    int.range(from: 0, to: w, with: [], run: list.prepend)
+    |> list.reverse
     |> list.map(fn(x) {
       case set.contains(s2_nodes, Vec2(x, y)) {
         True -> "#"
