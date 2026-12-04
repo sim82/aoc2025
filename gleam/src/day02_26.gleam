@@ -1,15 +1,14 @@
 import gleam/dict
 import gleam/function
-import gleam/int
 import gleam/list
-import gleam/order
-import gleam/pair
 import gleam/result
 import gleam/string
 import gleam/yielder
 import simplifile
 
 const base_pattern: List(String) = ["r", "o", "y", "g", "b", "v"]
+
+const back_pattern: List(String) = ["r", "v", "b", "g", "y", "o"]
 
 pub fn main() -> Nil {
   let assert Ok(f) = simplifile.read("input/26_02.txt")
@@ -31,14 +30,9 @@ pub fn main() -> Nil {
 
   echo counts
 
-  let back_battern = ["r", "v", "b", "g", "y", "o"]
   let long =
-    back_battern
+    back_pattern
     |> list.flat_map(fn(p) {
-      // case dict.get(counts, p) {
-      //   Ok(c) -> list.repeat(p, c)
-      //   Error(_) -> []
-      // }
       list.repeat(p, dict.get(counts, p) |> result.unwrap(0))
     })
 
