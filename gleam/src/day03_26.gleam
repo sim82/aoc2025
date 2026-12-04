@@ -7,8 +7,6 @@ import gleam/string
 import simplifile
 
 pub fn main() -> Nil {
-  let assert Ok(f) = simplifile.read("input/26_03.txt")
-
   let f =
     "
     ......
@@ -33,8 +31,9 @@ pub fn main() -> Nil {
 .#.#.
 .##.#"
 
-  let _f =
-    "#######
+  let f =
+    "
+#######
 #######
 #######
 #######
@@ -42,8 +41,9 @@ pub fn main() -> Nil {
 #######
 #######"
 
-  let f =
-    "######
+  let _ =
+    "
+######
 ######
 ######
 ######
@@ -51,11 +51,13 @@ pub fn main() -> Nil {
 ######"
 
   let _ =
-    "#####
+    "
+#####
 #####
 #####
 #####
 #####"
+
   let _f =
     "..#..
 .....
@@ -98,6 +100,7 @@ pub fn main() -> Nil {
   // ......#
   // .......
   // ..#...."
+  let assert Ok(f) = simplifile.read("input/26_03.txt")
   let input =
     f
     |> string.trim
@@ -116,6 +119,7 @@ pub fn main() -> Nil {
     |> list.flatten
     |> set.from_list
 
+  echo set.to_list(input)
   echo set.size(input)
 
   let by_y =
@@ -148,12 +152,23 @@ pub fn main() -> Nil {
       })
     })
   // echo squares
-  echo list.length(squares)
+  // echo list.length(squares)
 
-  let cand_edges =
+  let comb =
     input
     |> set.to_list
     |> list.combination_pairs
+
+  echo list.length(comb)
+
+  let cand_edges =
+    comb
+    |> list.map(fn(p) {
+      case p.0.0 < p.1.0 {
+        True -> p
+        False -> #(p.1, p.0)
+      }
+    })
     |> list.filter(fn(p) {
       let p0 = p.0
       let p1 = p.1
@@ -162,7 +177,7 @@ pub fn main() -> Nil {
     |> set.from_list
   // echo cand_edges
   echo set.size(cand_edges)
-  echo cand_edges
+  // echo cand_edges
 
   let rot_squares =
     cand_edges
