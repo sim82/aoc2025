@@ -16,6 +16,7 @@ type Op {
 }
 
 pub fn main() -> Nil {
+  let assert Ok(f) = simplifile.read("input/26_05.txt")
   let ops = [Append(9), Mul(9), Div(2), Replace("1", "9"), ToOct, Bksp]
   let ops = [
     // [*9] [bksp] [oct] [/2] [9] [0->1] [*7] [5] [1->9]
@@ -29,6 +30,9 @@ pub fn main() -> Nil {
     Append(5),
     Replace("1", "9"),
   ]
+  let ops =
+    f |> string.trim |> string.split(" ") |> list.filter_map(parse_op) |> echo
+
   [1, 2, 3]
   |> list.flat_map(fn(l) { ops |> cartesian_power(l) })
   |> list.map(apply_ops)
@@ -44,6 +48,24 @@ pub fn main() -> Nil {
   |> int.sum
   |> echo
   Nil
+}
+
+fn parse_op(s: String) -> Result(Op, Nil) {
+  let s = s |> string.remove_prefix("[") |> string.remove_suffix("]")
+  // let is_replace = string.contains(s, "->")
+  let replace = string.split(s, "->")
+  case s {
+    "*" <> m -> int.parse(m) |> result.map(Mul)
+    "/" <> d -> int.parse(d) |> result.map(Div)
+    "bksp" -> Ok(Bksp)
+    "oct" -> Ok(ToOct)
+    _ ->
+      case replace {
+        [l, r] -> Ok(Replace(l, r))
+        _ -> int.parse(s) |> result.map(Append)
+      }
+    // _ if is_replace -> 
+  }
 }
 
 fn apply_ops(l: List(Op)) -> Int {
