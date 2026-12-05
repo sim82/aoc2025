@@ -33,12 +33,10 @@ pub fn main() -> Nil {
   let ops =
     f |> string.trim |> string.split(" ") |> list.filter_map(parse_op) |> echo
 
-  [1, 2, 3]
-  |> list.flat_map(fn(l) { ops |> cartesian_power(l) })
+  ops
+  |> cartesian_power_upto(3)
   |> list.map(apply_ops)
-  |> set.from_list
-  |> set.to_list
-  |> list.filter(fn(x) { x <= 9999 })
+  |> list.unique
   |> echo
   |> int.sum
   |> echo
@@ -47,29 +45,30 @@ pub fn main() -> Nil {
   |> set.to_list
   |> int.sum
   |> echo
+
+  // [0, 1] |> cartesian_power2(2) |> echo
   Nil
 }
 
 fn parse_op(s: String) -> Result(Op, Nil) {
   let s = s |> string.remove_prefix("[") |> string.remove_suffix("]")
   // let is_replace = string.contains(s, "->")
-  let replace = string.split(s, "->")
-  case s {
-    "*" <> m -> int.parse(m) |> result.map(Mul)
-    "/" <> d -> int.parse(d) |> result.map(Div)
-    "bksp" -> Ok(Bksp)
-    "oct" -> Ok(ToOct)
-    _ ->
-      case replace {
-        [l, r] -> Ok(Replace(l, r))
+  case string.split_once(s, "->") {
+    Ok(#(l, r)) -> Ok(Replace(l, r))
+    Error(_) ->
+      case s {
+        "*" <> m -> int.parse(m) |> result.map(Mul)
+        "/" <> d -> int.parse(d) |> result.map(Div)
+        "bksp" -> Ok(Bksp)
+        "oct" -> Ok(ToOct)
         _ -> int.parse(s) |> result.map(Append)
+        // _ if is_replace -> 
       }
-    // _ if is_replace -> 
   }
 }
 
 fn apply_ops(l: List(Op)) -> Int {
-  l |> list.fold(0, fn(acc, v) { apply_op(acc, v) })
+  l |> list.fold(0, apply_op)
 }
 
 fn apply_op(acc: Int, v: Op) -> Int {
@@ -88,12 +87,25 @@ fn apply_op(acc: Int, v: Op) -> Int {
   }
 }
 
-fn cartesian_power(l: List(a), n: Int) {
+fn cartesian_power(l: List(a), n: Int) -> List(List(a)) {
   case n {
     _ if n <= 0 -> [[]]
     _ -> {
       let rest = cartesian_power(l, n - 1)
       list.flat_map(l, fn(y) { list.map(rest, fn(resty) { [y, ..resty] }) })
+    }
+  }
+}
+
+fn cartesian_power_upto(l: List(a), n: Int) -> List(List(a)) {
+  case n {
+    _ if n <= 0 -> [[]]
+    _ -> {
+      let rest = cartesian_power(l, n - 1)
+      list.append(
+        rest,
+        list.flat_map(l, fn(y) { list.map(rest, fn(resty) { [y, ..resty] }) }),
+      )
     }
   }
 }
