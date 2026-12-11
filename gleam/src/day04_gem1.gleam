@@ -1,8 +1,6 @@
-import gleam/bool
 import gleam/int
 import gleam/list
 import gleam/order
-import gleam/result
 import gleam/set
 import gleam/string
 import simplifile

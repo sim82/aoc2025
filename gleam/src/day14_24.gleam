@@ -1,13 +1,11 @@
-import gleam/dict.{type Dict}
+import gleam/dict
 import gleam/function
 import gleam/int
-import gleam/io
 import gleam/list
-import gleam/option.{Some}
+import gleam/option
 import gleam/order
 import gleam/regexp
-import gleam/set.{type Set}
-import gleam/string
+import gleam/set
 import simplifile
 
 type Vec2 {
@@ -122,22 +120,4 @@ fn to_quadrant(p: Vec2) -> Int {
     order.Gt, order.Gt -> 4
     _, _ -> 0
   }
-}
-
-fn draw(s: Set(Vec2)) {
-  // (0..h-1)
-  int.range(from: 0, to: h, with: [], run: list.prepend)
-  |> list.reverse
-  |> list.map(fn(y) {
-    int.range(from: 0, to: w, with: [], run: list.prepend)
-    |> list.reverse
-    |> list.map(fn(x) {
-      case set.contains(s, Vec2(x, y)) {
-        True -> "X"
-        False -> "."
-      }
-    })
-    |> string.concat
-    |> io.println
-  })
 }

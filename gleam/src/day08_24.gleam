@@ -4,7 +4,7 @@ import gleam/int
 import gleam/io
 import gleam/list
 import gleam/result
-import gleam/set.{type Set}
+import gleam/set
 import gleam/string
 import simplifile
 
@@ -51,7 +51,7 @@ pub fn main() -> Nil {
     })
     |> echo
 
-  let s1 =
+  let _s1 =
     nodes
     |> dict.map_values(fn(_node_type, nodes) {
       nodes
@@ -105,18 +105,6 @@ pub fn main() -> Nil {
   |> string.join("\n")
   |> io.println
   Nil
-}
-
-fn perms(c: List(String), num: Int) {
-  case num {
-    0 -> []
-    1 -> c
-    _ -> {
-      perms(c, num - 1)
-      |> list.flat_map(fn(l) { c |> list.map(fn(c) { c <> l }) })
-      // |> list.flatten
-    }
-  }
 }
 
 // ##....#....#

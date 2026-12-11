@@ -1,11 +1,8 @@
-import gleam/dict.{type Dict}
-import gleam/function
+import gleam/dict
 import gleam/int
-import gleam/io
 import gleam/list
 import gleam/option
-import gleam/result
-import gleam/set.{type Set}
+import gleam/set
 import gleam/string
 import simplifile
 import yog/pathfinding/a_star
@@ -16,43 +13,9 @@ type Vec2 {
   Vec2(x: Int, y: Int)
 }
 
-type Dir {
-  East
-  South
-  West
-  North
-}
-
-fn rotate_cw(dir: Dir) -> Dir {
-  case dir {
-    East -> South
-    North -> East
-    South -> West
-    West -> North
-  }
-}
-
-fn rotate_ccw(dir: Dir) -> Dir {
-  case dir {
-    East -> North
-    North -> West
-    South -> East
-    West -> South
-  }
-}
-
 type State {
   State(starts: List(Vec2), done: List(Vec2))
   // End(positions: List(Vec2))
-}
-
-fn walk(pos: Vec2, dir: Dir) -> Vec2 {
-  case dir {
-    East -> Vec2(pos.x + 1, pos.y)
-    North -> Vec2(pos.x, pos.y - 1)
-    South -> Vec2(pos.x, pos.y + 1)
-    West -> Vec2(pos.x - 1, pos.y)
-  }
 }
 
 fn neighbors(v: Vec2) -> List(Vec2) {
@@ -208,7 +171,7 @@ fn solve_broadcast(f: String) -> Int {
         False -> Error(Nil)
       }
     })
-  let start_set = starts |> set.from_list
+  let _start_set = starts |> set.from_list
   let ends =
     tiles
     |> list.filter_map(fn(f) {

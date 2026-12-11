@@ -1,11 +1,6 @@
 import gleam/dict.{type Dict}
-import gleam/function
 import gleam/int
-import gleam/io
 import gleam/list
-import gleam/option
-import gleam/result
-import gleam/set.{type Set}
 import gleam/string
 import simplifile
 

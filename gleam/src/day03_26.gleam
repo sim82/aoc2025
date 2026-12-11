@@ -1,13 +1,12 @@
 import gleam/dict
 import gleam/int
 import gleam/list
-import gleam/result
 import gleam/set
 import gleam/string
 import simplifile
 
 pub fn main() -> Nil {
-  let f =
+  let _ =
     "
     ......
     ..#...
@@ -31,7 +30,7 @@ pub fn main() -> Nil {
 .#.#.
 .##.#"
 
-  let f =
+  let _ =
     "
 #######
 #######
@@ -131,7 +130,7 @@ pub fn main() -> Nil {
     })
   // echo by_y
 
-  let squares =
+  let _squares =
     by_y
     |> dict.values
     |> list.flat_map(fn(y_list) {

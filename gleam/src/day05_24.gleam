@@ -1,9 +1,6 @@
 import gleam/int
-import gleam/io
 import gleam/list
-import gleam/option
 import gleam/pair
-import gleam/regexp
 import gleam/string
 import simplifile
 

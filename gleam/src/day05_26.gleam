@@ -1,4 +1,3 @@
-import gleam/dict
 import gleam/int
 import gleam/list
 import gleam/result
@@ -17,8 +16,8 @@ type Op {
 
 pub fn main() -> Nil {
   let assert Ok(f) = simplifile.read("input/26_05.txt")
-  let ops = [Append(9), Mul(9), Div(2), Replace("1", "9"), ToOct, Bksp]
-  let ops = [
+  let _ = [Append(9), Mul(9), Div(2), Replace("1", "9"), ToOct, Bksp]
+  let _ = [
     // [*9] [bksp] [oct] [/2] [9] [0->1] [*7] [5] [1->9]
     Mul(9),
     Bksp,

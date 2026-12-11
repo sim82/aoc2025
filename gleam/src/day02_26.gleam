@@ -21,7 +21,7 @@ pub fn main() -> Nil {
   // let input = "vrvbvg" |> string.to_graphemes
 
   echo input
-  echo walk_pattern(input)
+  let _ = echo walk_pattern(input)
 
   let counts =
     input
@@ -36,7 +36,7 @@ pub fn main() -> Nil {
       list.repeat(p, dict.get(counts, p) |> result.unwrap(0))
     })
 
-  echo walk_pattern(long)
+  let _ = echo walk_pattern(long)
 
   Nil
 }

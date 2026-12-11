@@ -3,7 +3,6 @@ import gleam/dict
 import gleam/float
 import gleam/int
 import gleam/list
-import gleam/pair
 import gleam/result
 import gleam/set
 import gleam/string
@@ -39,14 +38,13 @@ pub fn main() -> Nil {
   let assert Ok(edge_length) = int.square_root(list.length(nodes))
   assert float.absolute_value(float.floor(edge_length) -. edge_length)
     <. 0.00001
-  let edge_length = float.truncate
   let adj =
     edges
     |> list.group(fn(edge) { edge.0 })
     |> dict.map_values(fn(_, e) { e |> list.map(fn(e) { e.1 }) })
   echo adj
   let corners =
-    adj |> dict.filter(fn(k, v) { list.length(v) == 2 }) |> dict.keys
+    adj |> dict.filter(fn(_k, v) { list.length(v) == 2 }) |> dict.keys
   echo corners
 
   let corner_paths =
@@ -78,8 +76,8 @@ pub fn main() -> Nil {
   node_paths |> list.map(fn(p) { echo p })
   node_paths |> list.filter(fn(p) { p.1 == 1 }) |> echo
 
-  let assert [c0, c1, c2, c3] = corners
-  let assert [p0, p1, p2, p3] = corner_paths
+  let assert [_c0, _c1, c2, _c3] = corners
+  let assert [p0, _p1, _p2, _p3] = corner_paths
 
   let edge = dijkstra.shortest_path(p0, c2).0 |> echo
   let closed = edge |> set.from_list
@@ -119,7 +117,10 @@ fn next_edge(
     case set.difference(ns, closed) |> set.to_list {
       [] -> #(out, closed)
       [n] -> #(list.append(out, [n]), set.insert(closed, n))
-      a -> a |> echo |> todo
+      a -> {
+        echo a
+        panic
+      }
     }
     // let assert [n] = set.difference(ns, closed) |> set.to_list
     // #(list.append(out, [n]), set.insert(closed, n))

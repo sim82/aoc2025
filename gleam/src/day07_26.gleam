@@ -65,7 +65,7 @@ D is between E and B
     |> string.split("\n")
     |> list.filter_map(parse_node)
 
-  let grouped =
+  let _grouped =
     nodes
     |> list.group(fn(node) { node.name })
     |> dict.map_values(fn(_, v) { list.length(v) })
@@ -80,7 +80,7 @@ D is between E and B
   // |> echo
   shovel |> eval |> echo
 
-  let known =
+  let _known =
     nodes
     |> list.filter_map(fn(node) {
       case node {
@@ -134,7 +134,7 @@ fn enhance_until_x(known: dict.Dict(String, Vec2), nodes: List(Node)) -> Vec2 {
       }
     })
 
-  echo dict.get(known, "SHOVEL")
+  let _ = echo dict.get(known, "SHOVEL")
   echo dict.size(known)
   echo dict.size(new_known)
   // echo known == new_known

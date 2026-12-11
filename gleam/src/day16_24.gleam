@@ -1,11 +1,6 @@
 import dijkstra
 import gleam/dict.{type Dict}
-import gleam/function
-import gleam/int
-import gleam/io
 import gleam/list
-import gleam/option
-import gleam/result
 import gleam/set.{type Set}
 import gleam/string
 import simplifile
@@ -88,7 +83,7 @@ pub fn main() -> Nil {
   let shortest_path_all =
     dijkstra.dijkstra_all(next_states(_, end, walkable), state)
 
-  let #(paths, cost) = dijkstra.shortest_paths(shortest_path_all, End)
+  let #(paths, _cost) = dijkstra.shortest_paths(shortest_path_all, End)
   paths
   |> list.flat_map(fn(path) {
     path

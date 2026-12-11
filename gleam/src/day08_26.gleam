@@ -1,15 +1,11 @@
-import gleam/dict
 import gleam/float
 import gleam/int
-import gleam/list
-import gleam/result
 import gleam/string
-import simplifile
 
 pub fn main() -> Nil {
-  let seed = "abcde"
-  let start = 60
-  let length = 8
+  let _ = "abcde"
+  let _ = 60
+  let _ = 8
   let seed = "mjncshkq"
   let start = 1405
   let length = 16

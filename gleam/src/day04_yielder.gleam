@@ -1,12 +1,8 @@
 import file_streams/file_stream
-import gleam/bool
-import gleam/int
 import gleam/list
-import gleam/result
 import gleam/set
 import gleam/string
 import gleam/yielder
-import simplifile
 
 pub fn main() -> Nil {
   let path = "input/day04.txt"

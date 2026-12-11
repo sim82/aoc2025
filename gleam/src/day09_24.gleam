@@ -194,14 +194,3 @@ fn checksum(res: List(Int)) -> Int {
   let s1 = res |> list.index_fold(0, fn(acc, c, i) { acc + i * int.max(c, 0) })
   s1
 }
-
-fn debug_str(l) {
-  l
-  |> list.map(fn(i) {
-    case i {
-      -1 -> "."
-      _ -> int.to_string(i)
-    }
-  })
-  |> string.concat
-}
