@@ -21,6 +21,7 @@ gleam_regexp = ">= 1.1.1 and < 2.0.0"
 # rememo = ">= 3.3.0 and < 4.0.0"
 dijkstra = ">= 1.0.0 and < 2.0.0"
 yog = ">= 7.0.0 and < 8.0.0"
+nibble = ">= 1.1.5 and < 2.0.0"
 # rememo = ">= 3.2.0 and < 4.0.0"
 
 [dev-dependencies]
