@@ -1,16 +1,10 @@
-import gleam/dict
 import gleam/int
 import gleam/list
 import gleam/option.{type Option, None, Some}
 import gleam/result
-import gleam/set
 import gleam/string
-import nibble
-import nibble/lexer
-import simplifile
-import yog/pathfinding/a_star
-import yog/pathfinding/dijkstra
-import yog/traversal
+import util/input
+import util/range.{type Range, Range, merge_all, size}
 
 type Pred {
   Pass
@@ -52,7 +46,7 @@ fn parse_pred(s: String) -> Pred {
 }
 
 pub fn main() -> Nil {
-  let assert Ok(f) = simplifile.read("../input/26_11.txt")
+  let f = input.read("26_11.txt")
   let _f =
     "
 acc = acc + 48 if acc < 460
@@ -129,29 +123,12 @@ acc = acc + 1 if acc < 2026
   ops_rev
   |> list.fold(start, fn(acc, op) {
     let ranges = acc |> list.flat_map(fn(range) { apply(op, range) })
-    merge_ranges(ranges)
+    merge_all(ranges)
   })
-  |> list.map(range_length)
+  |> list.map(size)
   |> int.sum
   |> echo
   Nil
-}
-
-fn merge_ranges(ranges: List(Range)) -> List(Range) {
-  let sorted =
-    ranges |> list.sort(fn(r0, r1) { int.compare(r0.start, r1.start) })
-
-  sorted
-  |> list.fold([], fn(acc, range) {
-    case acc {
-      [head, ..tail] ->
-        case range_merge(head, range) {
-          Some(range) -> [range, ..tail]
-          None -> [range, head, ..tail]
-        }
-      [] -> [range]
-    }
-  })
 }
 
 fn eval(ops: List(OpPred), start: Int) -> Int {
@@ -174,22 +151,6 @@ fn eval(ops: List(OpPred), start: Int) -> Int {
   })
 }
 
-fn range_length(range: Range) -> Int {
-  1 + range.end - range.start
-}
-
-// range starts must be sorted!
-fn range_merge(r1: Range, r2: Range) -> Option(Range) {
-  case r1.end >= r2.start - 1 {
-    True -> Some(Range(r1.start, r2.end))
-    False -> None
-  }
-}
-
-type Range {
-  Range(start: Int, end: Int)
-}
-
 // split range into parts that pass / don't pass the predicate
 fn range_op(range: Range, pred: Pred) -> #(Option(Range), Option(Range)) {
   case pred {
@@ -202,7 +163,7 @@ fn range_op(range: Range, pred: Pred) -> #(Option(Range), Option(Range)) {
           Some(Range(range.start, n - 1)),
           Some(Range(n, range.end)),
         )
-        _, _ -> todo
+        _, _ -> panic
       }
 
     Gt(n) ->
@@ -213,7 +174,7 @@ fn range_op(range: Range, pred: Pred) -> #(Option(Range), Option(Range)) {
           Some(Range(n + 1, range.end)),
           Some(Range(range.start, n)),
         )
-        _, _ -> todo
+        _, _ -> panic
       }
   }
 }
