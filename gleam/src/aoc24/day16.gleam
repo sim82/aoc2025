@@ -2,63 +2,20 @@ import dijkstra
 import gleam/dict.{type Dict}
 import gleam/list
 import gleam/set.{type Set}
-import gleam/string
-import simplifile
-
-type Vec2 {
-  Vec2(x: Int, y: Int)
-}
-
-type Dir {
-  East
-  South
-  West
-  North
-}
-
-fn rotate_cw(dir: Dir) -> Dir {
-  case dir {
-    East -> South
-    North -> East
-    South -> West
-    West -> North
-  }
-}
-
-fn rotate_ccw(dir: Dir) -> Dir {
-  case dir {
-    East -> North
-    North -> West
-    South -> East
-    West -> South
-  }
-}
+import util/dir.{type Dir, East, rotate_ccw, rotate_cw, walk}
+import util/grid
+import util/input
+import util/vec.{type Vec2}
 
 type State {
   State(pos: Vec2, dir: Dir)
   End
 }
 
-fn walk(pos: Vec2, dir: Dir) {
-  case dir {
-    East -> Vec2(pos.x + 1, pos.y)
-    North -> Vec2(pos.x, pos.y - 1)
-    South -> Vec2(pos.x, pos.y + 1)
-    West -> Vec2(pos.x - 1, pos.y)
-  }
-}
-
 pub fn main() -> Nil {
-  let assert Ok(f) = simplifile.read("../input/24_16_ex.txt")
-  let f = f |> string.trim
+  let f = input.read("24_16_ex.txt")
 
-  let fields =
-    {
-      use line, y <- list.index_map(string.split(f, "\n"))
-      use c, x <- list.index_map(string.to_graphemes(string.trim(line)))
-      #(Vec2(x, y), c)
-    }
-    |> list.flatten
+  let fields = grid.cells(f)
 
   let walkable =
     fields

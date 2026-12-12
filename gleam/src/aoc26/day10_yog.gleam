@@ -4,40 +4,20 @@ import gleam/list
 import gleam/option
 import gleam/set
 import gleam/string
-import simplifile
 import yog/pathfinding/a_star
 import yog/pathfinding/dijkstra
 import yog/traversal
-
-type Vec2 {
-  Vec2(x: Int, y: Int)
-}
+import util/grid
+import util/input
+import util/vec.{type Vec2, neighbor, neighbors4}
 
 type State {
   State(starts: List(Vec2), done: List(Vec2))
   // End(positions: List(Vec2))
 }
 
-fn neighbors(v: Vec2) -> List(Vec2) {
-  [
-    Vec2(v.x - 1, v.y),
-    Vec2(v.x + 1, v.y),
-    Vec2(v.x, v.y - 1),
-    Vec2(v.x, v.y + 1),
-  ]
-}
-
-fn neighbor(v: Vec2, n: Int) -> Vec2 {
-  case n {
-    0 -> Vec2(v.x - 1, v.y)
-    1 -> Vec2(v.x + 1, v.y)
-    2 -> Vec2(v.x, v.y - 1)
-    _ -> Vec2(v.x, v.y + 1)
-  }
-}
-
 pub fn main() -> Nil {
-  let assert Ok(f) = simplifile.read("../input/26_10.txt")
+  let f = input.read("26_10.txt")
   let _f =
     "
 ###################
@@ -76,13 +56,7 @@ pub fn main() -> Nil {
 }
 
 fn solve_field(f: String) -> Int {
-  let tiles =
-    {
-      use line, y <- list.index_map(string.split(f, "\n"))
-      use c, x <- list.index_map(string.to_graphemes(string.trim(line)))
-      #(Vec2(x, y), c)
-    }
-    |> list.flatten
+  let tiles = grid.cells(f)
 
   let walkable =
     tiles
@@ -123,7 +97,7 @@ fn solve_field(f: String) -> Int {
             case set.contains(ends, cur) {
               True -> [#(State(rest, [cur, ..last.done]), 0)]
               False ->
-                neighbors(cur)
+                neighbors4(cur)
                 |> list.filter(fn(n) { set.contains(walkable, n) })
                 |> list.map(fn(n) { #(State([n, ..rest], last.done), 1) })
             }
@@ -144,13 +118,7 @@ fn solve_field(f: String) -> Int {
 }
 
 fn solve_broadcast(f: String) -> Int {
-  let tiles =
-    {
-      use line, y <- list.index_map(string.split(f, "\n"))
-      use c, x <- list.index_map(string.to_graphemes(string.trim(line)))
-      #(Vec2(x, y), c)
-    }
-    |> list.flatten
+  let tiles = grid.cells(f)
 
   let walkable =
     tiles
@@ -189,7 +157,7 @@ fn solve_broadcast(f: String) -> Int {
         using: traversal.BreadthFirst,
         initial: dict.new(),
         successors_of: fn(state) {
-          neighbors(state.0)
+          neighbors4(state.0)
           |> list.filter(fn(n) { set.contains(walkable, n) })
           |> list.map(fn(pos) { #(pos, state.1 + 1) })
         },

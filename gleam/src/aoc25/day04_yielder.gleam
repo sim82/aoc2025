@@ -3,6 +3,7 @@ import gleam/list
 import gleam/set
 import gleam/string
 import gleam/yielder
+import util/vec
 
 pub fn main() -> Nil {
   let path = "input/day04.txt"
@@ -55,20 +56,9 @@ pub fn main() -> Nil {
 }
 
 fn reachable(rolls, roll) {
-  let ns = [
-    #(-1, -1),
-    #(0, -1),
-    #(1, -1),
-    #(-1, 0),
-    #(1, 0),
-    #(-1, 1),
-    #(0, 1),
-    #(1, 1),
-  ]
-
   let #(x, y) = roll
   let count =
-    ns
+    vec.offsets8
     |> list.count(fn(n) {
       let #(nx, ny) = n
       set.contains(rolls, #(x + nx, y + ny))

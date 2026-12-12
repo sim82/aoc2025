@@ -1,32 +1,20 @@
 import gleam/dict
-import gleam/function
 import gleam/int
 import gleam/io
 import gleam/list
 import gleam/result
 import gleam/set
 import gleam/string
-import simplifile
-
-type Vec2 {
-  Vec2(x: Int, y: Int)
-}
+import util/grid
+import util/input
+import util/vec.{type Vec2, Vec2, vec2_add, vec2_sub}
 
 pub fn main() -> Nil {
-  let assert Ok(f) = simplifile.read("../input/24_08.txt")
-  let f = f |> string.trim
+  let f = input.read("24_08.txt")
 
   let fields =
-    {
-      use line, y <- list.index_map(string.split(f, "\n"))
-      use c, x <- list.index_map(string.to_graphemes(string.trim(line)))
-      case c {
-        // "." -> Error("")
-        c -> Ok(#(x, y, c))
-      }
-    }
-    |> list.flatten
-    |> list.filter_map(function.identity)
+    grid.cells(f)
+    |> list.map(fn(cell) { #(cell.0.x, cell.0.y, cell.1) })
   // |> echo
   let assert Ok(w) =
     fields
@@ -119,14 +107,6 @@ pub fn main() -> Nil {
 // ....#....A..
 // .#........#.
 // ...#......##
-fn vec2_sub(a: Vec2, b: Vec2) -> Vec2 {
-  Vec2(a.x - b.x, a.y - b.y)
-}
-
-fn vec2_add(a: Vec2, b: Vec2) -> Vec2 {
-  Vec2(a.x + b.x, a.y + b.y)
-}
-
 fn vec2_in_bounds(v: Vec2, bounds: Vec2) -> Bool {
   v.x >= 0 && v.y >= 0 && v.x < bounds.x && v.y < bounds.y
 }

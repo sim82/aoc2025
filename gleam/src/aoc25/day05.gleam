@@ -2,14 +2,14 @@ import gleam/int
 import gleam/list
 import gleam/result
 import gleam/string
-import simplifile
+import util/input
 
 type Range {
   Inc(start: Int, end: Int)
 }
 
 pub fn main() -> Nil {
-  let assert Ok(f) = simplifile.read("input/day05.txt")
+  let f = input.read("day05.txt")
 
   let assert Ok(#(ranges, ingredients)) = string.split_once(f, on: "\n\n")
   let ranges =

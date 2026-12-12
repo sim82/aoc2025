@@ -3,10 +3,11 @@ import gleam/list
 import gleam/order
 import gleam/set
 import gleam/string
-import simplifile
+import util/input
+import util/vec
 
 pub fn main() -> Nil {
-  let assert Ok(f) = simplifile.read("input/day04.txt")
+  let f = input.read("day04.txt")
   let input =
     f
     |> string.trim
@@ -37,20 +38,9 @@ pub fn main() -> Nil {
   Nil
 }
 
-const ns = [
-  #(-1, -1),
-  #(0, -1),
-  #(1, -1),
-  #(-1, 0),
-  #(1, 0),
-  #(-1, 1),
-  #(0, 1),
-  #(1, 1),
-]
-
 fn reachable(rolls, roll) {
   let #(x, y) = roll
-  ns
+  vec.offsets8
   |> list.count(fn(n) {
     let #(nx, ny) = n
     set.contains(rolls, #(x + nx, y + ny))

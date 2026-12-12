@@ -2,14 +2,14 @@ import gleam/dict
 import gleam/list
 import gleam/result
 import gleam/string
-import simplifile
+import util/input
 
 const base_pattern = ["r", "o", "y", "g", "b", "v"]
 
 const back_pattern = ["r", "v", "b", "g", "y", "o"]
 
 pub fn main() -> Nil {
-  let assert Ok(f) = simplifile.read("input/26_02.txt")
+  let f = input.read("26_02.txt")
 
   let input =
     f

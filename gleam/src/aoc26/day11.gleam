@@ -2,7 +2,7 @@ import gleam/int
 import gleam/list
 import gleam/result
 import gleam/string
-import simplifile
+import util/input
 
 type Pred {
   None
@@ -44,7 +44,7 @@ fn parse_pred(s: String) -> Pred {
 }
 
 pub fn main() -> Nil {
-  let assert Ok(f) = simplifile.read("../input/26_11.txt")
+  let f = input.read("26_11.txt")
   let _f =
     "
 acc = acc + 48 if acc < 460

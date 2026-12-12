@@ -4,14 +4,11 @@ import gleam/list
 import gleam/pair
 import gleam/set.{type Set}
 import gleam/string
-import simplifile
-
-type Vec3 {
-  Vec3(x: Int, y: Int, z: Int)
-}
+import util/input
+import util/vec.{type Vec3, Vec3, v3dist}
 
 pub fn main() -> Nil {
-  let assert Ok(f) = simplifile.read("../input/day08.txt")
+  let f = input.read("day08.txt")
   let lines = f |> string.trim |> string.split("\n")
 
   let vs = {
@@ -80,14 +77,4 @@ fn add_pair(graphs: List(Set(Vec3)), pair: #(Vec3, Vec3)) {
   }
 }
 
-fn v3dist(v1, v2) {
-  let Vec3(x1, y1, z1) = v1
-  let Vec3(x2, y2, z2) = v2
 
-  let dx = x1 - x2
-  let dy = y1 - y2
-  let dz = z1 - z2
-  let d = dx * dx + dy * dy + dz * dz
-  let assert Ok(d) = int.square_root(d)
-  d
-}

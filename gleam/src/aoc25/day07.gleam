@@ -5,10 +5,10 @@ import gleam/list
 import gleam/option
 import gleam/set
 import gleam/string
-import simplifile
+import util/input
 
 pub fn main() -> Nil {
-  let assert Ok(f) = simplifile.read("../input/day07.txt")
+  let f = input.read("day07.txt")
   let lines = f |> string.trim |> string.split("\n")
 
   let assert [start, ..splitters] = lines

@@ -6,10 +6,10 @@ import gleam/list
 import gleam/result
 import gleam/set
 import gleam/string
-import simplifile
+import util/input
 
 pub fn main() -> Nil {
-  let assert Ok(f) = simplifile.read("input/26_06.txt")
+  let f = input.read("26_06.txt")
 
   let _f =
     "7-8

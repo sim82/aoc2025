@@ -2,10 +2,10 @@ import gleam/int
 import gleam/list
 import gleam/regexp
 import gleam/string
-import simplifile
+import util/input
 
 pub fn main() -> Nil {
-  let assert Ok(f) = simplifile.read("../input/24_04.txt")
+  let f = input.read("24_04.txt")
 
   let lines = f |> string.trim |> string.split("\n")
 

@@ -4,11 +4,9 @@ import gleam/int
 import gleam/list
 import gleam/set
 import gleam/string
-import simplifile
-
-type Vec2 {
-  Vec2(x: Int, y: Int)
-}
+import util/grid
+import util/input
+import util/vec.{type Vec2, neighbor, neighbors4}
 
 type State {
   State(starts: List(Vec2), done: List(Vec2))
@@ -16,26 +14,8 @@ type State {
   // End(positions: List(Vec2))
 }
 
-fn neighbors(v: Vec2) -> List(Vec2) {
-  [
-    Vec2(v.x - 1, v.y),
-    Vec2(v.x + 1, v.y),
-    Vec2(v.x, v.y - 1),
-    Vec2(v.x, v.y + 1),
-  ]
-}
-
-fn neighbor(v: Vec2, n: Int) -> Vec2 {
-  case n {
-    0 -> Vec2(v.x - 1, v.y)
-    1 -> Vec2(v.x + 1, v.y)
-    2 -> Vec2(v.x, v.y - 1)
-    _ -> Vec2(v.x, v.y + 1)
-  }
-}
-
 pub fn main() -> Nil {
-  let assert Ok(_f) = simplifile.read("../input/26_10.txt")
+  let _f = input.read("26_10.txt")
   let f =
     "
 ###################
@@ -74,13 +54,7 @@ pub fn main() -> Nil {
 }
 
 fn solve_field(f: String) -> Int {
-  let tiles =
-    {
-      use line, y <- list.index_map(string.split(f, "\n"))
-      use c, x <- list.index_map(string.to_graphemes(string.trim(line)))
-      #(Vec2(x, y), c)
-    }
-    |> list.flatten
+  let tiles = grid.cells(f)
 
   let walkable =
     tiles
@@ -123,7 +97,7 @@ fn solve_field(f: String) -> Int {
                 case set.contains(ends, cur) {
                   True -> dict.from_list([#(State(rest, [cur, ..done]), 0)])
                   False ->
-                    neighbors(cur)
+                    neighbors4(cur)
                     |> list.filter(fn(n) { set.contains(walkable, n) })
                     |> list.map(fn(n) { #(State([n, ..rest], done), 1) })
                     |> dict.from_list
@@ -144,13 +118,7 @@ fn solve_field(f: String) -> Int {
 }
 
 fn solve_broadcast(f: String) -> Int {
-  let tiles =
-    {
-      use line, y <- list.index_map(string.split(f, "\n"))
-      use c, x <- list.index_map(string.to_graphemes(string.trim(line)))
-      #(Vec2(x, y), c)
-    }
-    |> list.flatten
+  let tiles = grid.cells(f)
 
   let walkable =
     tiles

@@ -1,13 +1,9 @@
 import gleam/dict
-import gleam/int
 import gleam/list
 import gleam/result
 import gleam/string
-import simplifile
-
-type Vec2 {
-  Vec2(x: Int, y: Int)
-}
+import util/input
+import util/vec.{type Vec2, Vec2, parse_vec2}
 
 type Node {
   At(name: String, v: Vec2)
@@ -19,13 +15,6 @@ type NodeRes {
   AtRes(v: Vec2)
   BetweenRes(a: NodeRes, b: NodeRes)
   FromRes(srs: NodeRes, offset: Vec2)
-}
-
-fn parse_vec2(s: String) -> Result(Vec2, Nil) {
-  let assert Ok(#(a, b)) = string.split_once(s, ",")
-  let assert Ok(a) = a |> string.trim |> int.parse
-  let assert Ok(b) = b |> string.trim |> int.parse
-  Ok(Vec2(a, b))
 }
 
 fn parse_node(s: String) -> Result(Node, Nil) {
@@ -46,7 +35,7 @@ fn parse_node(s: String) -> Result(Node, Nil) {
 }
 
 pub fn main() -> Nil {
-  let assert Ok(f) = simplifile.read("input/26_07.txt")
+  let f = input.read("26_07.txt")
 
   let _f =
     "

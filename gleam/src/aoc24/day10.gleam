@@ -2,25 +2,19 @@ import gleam/dict.{type Dict}
 import gleam/int
 import gleam/list
 import gleam/set.{type Set}
-import gleam/string
-import simplifile
-
-type Vec2 {
-  Vec2(x: Int, y: Int)
-}
+import util/grid
+import util/input
+import util/vec.{type Vec2, Vec2}
 
 pub fn main() -> Nil {
-  let assert Ok(f) = simplifile.read("../input/24_10.txt")
-  let f = f |> string.trim
+  let f = input.read("24_10.txt")
 
   let fields =
-    {
-      use line, y <- list.index_map(string.split(f, "\n"))
-      use c, x <- list.index_map(string.to_graphemes(string.trim(line)))
-      let assert Ok(i) = int.parse(c)
-      #(Vec2(x, y), i)
-    }
-    |> list.flatten
+    grid.cells(f)
+    |> list.map(fn(cell) {
+      let assert Ok(i) = int.parse(cell.1)
+      #(cell.0, i)
+    })
     |> dict.from_list
     |> echo
   let trailheads =

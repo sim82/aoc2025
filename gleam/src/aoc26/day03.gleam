@@ -3,7 +3,7 @@ import gleam/int
 import gleam/list
 import gleam/set
 import gleam/string
-import simplifile
+import util/input
 
 pub fn main() -> Nil {
   let _ =
@@ -99,7 +99,7 @@ pub fn main() -> Nil {
   // ......#
   // .......
   // ..#...."
-  let assert Ok(f) = simplifile.read("input/26_03.txt")
+  let f = input.read("26_03.txt")
   let input =
     f
     |> string.trim

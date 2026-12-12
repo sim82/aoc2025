@@ -4,7 +4,7 @@ import gleam/list
 import gleam/result
 import gleam/set.{type Set}
 import gleam/string
-import simplifile
+import util/input
 
 type Dir {
   Up
@@ -18,7 +18,7 @@ type Guard {
 }
 
 pub fn main() -> Nil {
-  let assert Ok(f) = simplifile.read("../input/24_06.txt")
+  let f = input.read("24_06.txt")
   let f = f |> string.trim
 
   let fields =

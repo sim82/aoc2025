@@ -2,10 +2,10 @@ import gleam/dict.{type Dict}
 import gleam/int
 import gleam/list
 import gleam/string
-import simplifile
+import util/input
 
 pub fn main() -> Nil {
-  let assert Ok(f) = simplifile.read("../input/day12.txt")
+  let f = input.read("day12.txt")
 
   let blocks = f |> string.trim |> string.split("\n\n") |> list.reverse
 

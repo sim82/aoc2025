@@ -2,11 +2,11 @@ import gleam/int
 import gleam/list
 import gleam/order
 import gleam/string
-import simplifile
+import util/input
 
 pub fn main() -> Nil {
-  // let assert Ok(f) = simplifile.read("../input/24_09_ex.txt")
-  let assert Ok(f) = simplifile.read("../input/24_09.txt")
+  // let f = input.read("24_09_ex.txt")
+  let f = input.read("24_09.txt")
 
   let blocks =
     f

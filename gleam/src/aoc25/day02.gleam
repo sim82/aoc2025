@@ -2,10 +2,10 @@ import gleam/int
 import gleam/list
 import gleam/result
 import gleam/string
-import simplifile
+import util/input
 
 pub fn main() -> Nil {
-  let assert Ok(f) = simplifile.read("input/day02.txt")
+  let f = input.read("day02.txt")
 
   let input =
     f

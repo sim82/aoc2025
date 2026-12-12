@@ -6,14 +6,11 @@ import gleam/option
 import gleam/order
 import gleam/regexp
 import gleam/set
-import simplifile
-
-type Vec2 {
-  Vec2(x: Int, y: Int)
-}
+import util/input
+import util/vec.{type Vec2, Vec2}
 
 pub fn main() -> Nil {
-  let assert Ok(f) = simplifile.read("../input/24_14.txt")
+  let f = input.read("24_14.txt")
 
   let assert Ok(re) =
     regexp.compile(

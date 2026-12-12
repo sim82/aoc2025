@@ -1,28 +1,14 @@
 import gleam/dict.{type Dict}
 import gleam/int
 import gleam/list
-import gleam/string
-import simplifile
-
-type Vec2 {
-  Vec2(x: Int, y: Int)
-}
+import util/grid
+import util/input
+import util/vec.{type Vec2, neighbors4}
 
 pub fn main() -> Nil {
-  let assert Ok(f) = simplifile.read("../input/24_12.txt")
-  let f = f |> string.trim
+  let f = input.read("24_12.txt")
 
-  let starts =
-    {
-      use line, y <- list.index_map(string.split(f, "\n"))
-      use c, x <- list.index_map(string.to_graphemes(string.trim(line)))
-      #(Vec2(x, y), c)
-    }
-    |> list.flatten
-
-  let fields =
-    starts
-    |> dict.from_list
+  let fields = grid.parse(f)
 
   let cont = {
     use acc, head <- list.fold(dict.keys(fields), dict.new())
@@ -53,19 +39,10 @@ fn calc_circumfence(group: List(Vec2), fields: Dict(Vec2, String)) -> Int {
   |> list.map(fn(f) {
     let assert Ok(t) = dict.get(fields, f)
 
-    get_neighbors(f)
+    neighbors4(f)
     |> list.count(fn(n) { dict.get(fields, n) != Ok(t) })
   })
   |> int.sum
-}
-
-fn get_neighbors(f: Vec2) -> List(Vec2) {
-  [
-    Vec2(f.x - 1, f.y),
-    Vec2(f.x + 1, f.y),
-    Vec2(f.x, f.y - 1),
-    Vec2(f.x, f.y + 1),
-  ]
 }
 
 fn collect_reachable(
@@ -79,7 +56,7 @@ fn collect_reachable(
     False -> dict.insert(acc, start, from)
     True -> acc
   }
-  get_neighbors(start)
+  neighbors4(start)
   |> list.filter(fn(n) {
     case dict.get(fields, n) {
       Error(_) -> False

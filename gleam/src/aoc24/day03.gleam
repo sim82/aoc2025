@@ -2,10 +2,10 @@ import gleam/int
 import gleam/list
 import gleam/option
 import gleam/regexp
-import simplifile
+import util/input
 
 pub fn main() -> Nil {
-  let assert Ok(f) = simplifile.read("../input/24_03.txt")
+  let f = input.read("24_03.txt")
 
   let assert Ok(re) = regexp.from_string("mul\\((\\d+),(\\d+)\\)")
   let s1 =

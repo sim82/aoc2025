@@ -2,10 +2,10 @@ import gleam/function
 import gleam/int
 import gleam/list
 import gleam/string
-import simplifile
+import util/input
 
 pub fn main() -> Nil {
-  let assert Ok(f) = simplifile.read("input/day06.txt")
+  let f = input.read("day06.txt")
   let lines = f |> string.trim |> string.split("\n")
 
   let assert [ops, ..nums] = lines |> list.reverse
