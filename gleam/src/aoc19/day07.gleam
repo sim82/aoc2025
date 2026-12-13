@@ -15,7 +15,7 @@ pub fn main() -> Nil {
       let oacc = []
       let out =
         run_to_end_io(
-          intcode.Peripherals(mem, iacc, oacc, 0),
+          intcode.Peripherals(mem, iacc, oacc, 0, 0),
           fn(iacc) {
             case iacc {
               [head, ..tail] -> #(tail, head)
@@ -47,7 +47,7 @@ pub fn main() -> Nil {
   |> list.map(fn(setting) {
     let state =
       setting
-      |> list.map(fn(phase) { intcode.Peripherals(mem, [phase], [], 0) })
+      |> list.map(fn(phase) { intcode.Peripherals(mem, [phase], [], 0, 0) })
     run_loop(state, 0)
   })
   |> list.fold(0, int.max)
@@ -70,6 +70,7 @@ fn run_loop(
           list.append(state.iacc, [in]),
           [],
           state.ip,
+          state.rb,
         )
       // io.println(
       //   " ip: " <> int.to_string(periperals.ip) <> " acc: " <> int.to_string(in),
