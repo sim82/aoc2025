@@ -1,24 +1,17 @@
-import aoc19/intcode.{mem_read, mem_write, run_to_end_io}
-import gleam/dict
-import gleam/int
-import gleam/io
-import gleam/list
-import gleam/result
-import gleam/string
-import util/input
+import aoc19/intcode.{Peripherals, run_to_end_io}
 
 pub fn main() -> Nil {
   let mem = intcode.read("19_05.txt")
   let _mem1 =
-    run_to_end_io(mem, 0, fn() { 1 }, fn(o) {
+    run_to_end_io(Peripherals(mem, Nil, Nil, 0), fn(_) { #(Nil, 1) }, fn(_, o) {
       echo o
-      Nil
+      #(Nil, True)
     })
 
   let _mem2 =
-    run_to_end_io(mem, 0, fn() { 5 }, fn(o) {
+    run_to_end_io(Peripherals(mem, Nil, Nil, 0), fn(_) { #(Nil, 5) }, fn(_, o) {
       echo o
-      Nil
+      #(Nil, True)
     })
 
   Nil

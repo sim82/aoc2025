@@ -1,6 +1,7 @@
 import gleam/int
 import gleam/list
 import gleam/string
+import util/combinatoric
 import util/input
 
 pub fn main() -> Nil {
@@ -18,7 +19,7 @@ pub fn main() -> Nil {
       line |> string.trim |> string.split(" ") |> list.try_map(int.parse)
     })
 
-  variations(["a", "b", "c"], 4) |> echo
+  combinatoric.cartesian_power_string(["a", "b", "c"], 4) |> echo
   let s1 =
     {
       use #(res, operands) <- list.filter_map(list.zip(res, operands))
