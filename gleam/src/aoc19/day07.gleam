@@ -11,21 +11,20 @@ pub fn main() -> Nil {
   |> list.map(fn(setting) {
     setting
     |> list.fold(0, fn(acc, phase) {
-      let iacc = [phase, acc]
-      let oacc = []
+      let ioacc = #([phase, acc], [])
       let out =
         run_to_end_io(
-          intcode.Peripherals(mem, iacc, oacc, 0, 0),
-          fn(iacc) {
-            case iacc {
-              [head, ..tail] -> #(tail, head)
-              [] -> panic as "eof"
+          intcode.Peripherals(mem, ioacc, 0, 0),
+          fn(ioacc) {
+            case ioacc {
+              #([head, ..tail], a) -> #(#(tail, a), head)
+              #([], _) -> panic as "eof"
             }
           },
-          fn(oacc, v) { #([v, ..oacc], True) },
+          fn(ioacc, v) { #(#(ioacc.0, [v, ..ioacc.1]), True) },
         )
-      case out.oacc {
-        [head] -> head
+      case out.ioacc {
+        #(_, [head]) -> head
         _ -> panic as "empty output"
       }
     })
@@ -47,7 +46,7 @@ pub fn main() -> Nil {
   |> list.map(fn(setting) {
     let state =
       setting
-      |> list.map(fn(phase) { intcode.Peripherals(mem, [phase], [], 0, 0) })
+      |> list.map(fn(phase) { intcode.Peripherals(mem, #([phase], []), 0, 0) })
     run_loop(state, 0)
   })
   |> list.fold(0, int.max)
@@ -56,7 +55,7 @@ pub fn main() -> Nil {
 }
 
 fn run_loop(
-  state: List(intcode.Peripherals(List(Int), List(Int))),
+  state: List(intcode.Peripherals(#(List(Int), List(Int)))),
   in: Int,
 ) -> Int {
   //#(Int, List(intcode.Peripherals(List(Int), List(Int)))) {
@@ -67,8 +66,7 @@ fn run_loop(
       let periperals =
         intcode.Peripherals(
           state.mem,
-          list.append(state.iacc, [in]),
-          [],
+          #(list.append(state.ioacc.0, [in]), []),
           state.ip,
           state.rb,
         )
@@ -78,13 +76,13 @@ fn run_loop(
       let out =
         run_to_end_io(
           periperals,
-          fn(iacc) {
-            case iacc {
-              [head, ..tail] -> #(tail, head)
-              [] -> panic as "eof"
+          fn(ioacc) {
+            case ioacc {
+              #([head, ..tail], o) -> #(#(tail, o), head)
+              #([], _) -> panic as "eof"
             }
           },
-          fn(oacc, v) { #([v, ..oacc], False) },
+          fn(ioacc, v) { #(#(ioacc.0, [v, ..ioacc.1]), False) },
         )
 
       // note: this is a difference between the examples and the real input:
@@ -92,7 +90,7 @@ fn run_loop(
       // start an additional round to know that the programs have halted.
       // this works with both: if the ip points to a stop but the output was still written, directly signal
       // that the outer loop is done. In the examples start another round where input is passed though to output.
-      let v = list.first(out.oacc) |> result.unwrap(in)
+      let v = list.first(out.ioacc.1) |> result.unwrap(in)
       #(#(intcode.is_halt(out), v), out)
     })
   let #(#(halted, out), new_state) = new_state
