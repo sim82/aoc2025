@@ -28,10 +28,9 @@ pub fn main() -> Nil {
           False -> {
             #(
               Turtle(
-                dict.insert(turtle.canvas, turtle.pos, v),
-                turtle.dir,
-                turtle.pos,
-                True,
+                ..turtle,
+                canvas: dict.insert(turtle.canvas, turtle.pos, v),
+                phase: True,
               ),
               True,
             )
