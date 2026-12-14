@@ -1,13 +1,10 @@
 import aoc19/intcode.{run_to_end_io}
 import etch/command
-import etch/erlang/tty
 import etch/stdout
-import etch/terminal
 import gleam/dict
 import gleam/int
 import gleam/list
 import gleam/order
-import gleam/result
 import util/term
 import util/vec.{type Vec2, Vec2}
 

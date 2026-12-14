@@ -7,7 +7,7 @@ pub fn main() -> Nil {
   let out =
     run_to_end_io(
       intcode.Peripherals(mem, ioacc, 0, 0),
-      fn(iacc) {
+      fn(_iacc) {
         case ioacc {
           #([head, ..tail], o) -> #(#(tail, o), head)
           #([], _) -> panic as "eof"

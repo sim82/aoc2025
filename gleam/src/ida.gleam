@@ -13,7 +13,7 @@ pub fn main() -> Nil {
 }
 
 fn disassemble(filename: String) -> Nil {
-  let assert code = intcode.read_aux(filename)
+  let code = intcode.read_aux(filename)
 
   print_ops(code, 0, True)
 }
