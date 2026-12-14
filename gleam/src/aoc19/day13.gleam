@@ -4,11 +4,11 @@ import etch/erlang/tty
 import etch/stdout
 import etch/terminal
 import gleam/dict
-import gleam/erlang/process
 import gleam/int
 import gleam/list
 import gleam/order
 import gleam/result
+import util/term
 import util/vec.{type Vec2, Vec2}
 
 type Screen {
@@ -56,18 +56,9 @@ pub fn main() -> Nil {
   dict.filter(out.ioacc.canvas, fn(_, v) { v == 2 }) |> dict.size |> echo
 
   // part 2
+  let _ = term.term_init
   let mem = dict.insert(mem, 0, 2)
   let screen = ArcadeScreen(dict.new(), 0, Vec2(0, 0), 0)
-
-  let assert Ok(_) = tty.enter_raw()
-
-  stdout.execute([
-    // enter alternate screeen to not affect main buffer.
-    command.EnterAlternateScreen,
-    command.Clear(terminal.All),
-    command.HideCursor,
-    command.DisableLineWrap,
-  ])
 
   let out =
     run_to_end_io(
@@ -113,33 +104,20 @@ pub fn main() -> Nil {
       },
     )
 
+  // stdout.execute([command.LeaveAlternateScreen, command.Clear(terminal.All)])
+  let _ = term.term_reset()
   echo out.ioacc.score
   Nil
 }
 
 fn draw_screen(screen: ArcadeScreen) {
-  let #(columns, rows) = tty.window_size() |> result.unwrap(#(2, 2))
-  // echo columns
-  // echo rows
-
-  let q =
-    int.range(0, rows, [command.Clear(terminal.All)], fn(acc, y) {
-      int.range(-1, columns, acc, fn(acc, x) {
-        let c = case dict.get(screen.canvas, Vec2(x, y)) {
-          Ok(1) -> "#"
-          Ok(2) -> "X"
-          Ok(3) -> "="
-          Ok(4) -> "o"
-          _ -> " "
-        }
-        [command.MoveTo(x + 1, y), command.Print(c), ..acc]
-      })
-    })
-
+  term.draw_tiles(
+    screen.canvas,
+    [#(0, " "), #(1, "#"), #(2, "O"), #(3, "="), #(4, "o")] |> dict.from_list,
+  )
   let q = [
     command.Print("score: " <> int.to_string(screen.score)),
     command.MoveTo(40, 0),
-    ..q
   ]
   stdout.execute(q |> list.reverse)
   // process.sleep(16)

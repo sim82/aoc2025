@@ -3,10 +3,26 @@ import gleam/int
 import gleam/list
 import gleam/result
 import gleam/string
+import simplifile
 import util/input
 
 pub fn read(filename: String) -> dict.Dict(Int, Int) {
   let f = input.read(filename)
+  let assert Ok(input) =
+    f
+    |> string.trim
+    |> string.split(",")
+    |> list.map(int.parse)
+    |> result.all
+    |> echo
+
+  input
+  |> list.index_map(fn(inst, i) { #(i, inst) })
+  |> dict.from_list
+}
+
+pub fn read_aux(filename: String) -> dict.Dict(Int, Int) {
+  let assert Ok(f) = simplifile.read(filename)
   let assert Ok(input) =
     f
     |> string.trim

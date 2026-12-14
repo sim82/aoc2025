@@ -17,6 +17,10 @@ pub fn vec2_sub(a: Vec2, b: Vec2) -> Vec2 {
   Vec2(a.x - b.x, a.y - b.y)
 }
 
+pub fn vec2_min(v1: Vec2, v2: Vec2) -> Vec2 {
+  Vec2(int.min(v1.x, v2.x), int.min(v1.y, v2.y))
+}
+
 pub fn parse_vec2(s: String) -> Result(Vec2, Nil) {
   let assert Ok(#(a, b)) = string.split_once(s, ",")
   let assert Ok(a) = a |> string.trim |> int.parse

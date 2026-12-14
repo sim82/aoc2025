@@ -7,6 +7,7 @@
 # You should check this file into your source control repository.
 
 packages = [
+  { name = "argv", version = "1.1.0", build_tools = ["gleam"], requirements = [], otp_app = "argv", source = "hex", outer_checksum = "3277D100448BDB4A29B6D58C0F36F631CBC349E8BDD09766C6309DF202831140" },
   { name = "dijkstra", version = "1.0.0", build_tools = ["gleam"], requirements = ["gleam_stdlib", "gleamy_structures"], otp_app = "dijkstra", source = "hex", outer_checksum = "83E8CE102561A3EFCFEB4182FBA509D610E8EEDCFC81D4C1CEFCAF9559775E66" },
   { name = "etch", version = "1.4.1", build_tools = ["gleam"], requirements = ["gleam_stdlib"], otp_app = "etch", source = "hex", outer_checksum = "9FA74F42612E604EEB04DA01DBEB64E748E4BBFAB53DC482C0DC9E7BE98FE75F" },
   { name = "etch_erlang", version = "1.1.0", build_tools = ["gleam"], requirements = ["etch", "gleam_erlang", "gleam_stdlib"], otp_app = "etch_erlang", source = "hex", outer_checksum = "CDD5BCBF680A97AF979EF1FD18F4E39E64DA2D7938422DEF938A69F26B38BF32" },
@@ -26,6 +27,7 @@ packages = [
 ]
 
 [requirements]
+argv = { version = ">= 1.1.0 and < 2.0.0" }
 dijkstra = { version = ">= 1.0.0 and < 2.0.0" }
 etch = { version = ">= 1.4.1 and < 2.0.0" }
 etch_erlang = { version = ">= 1.1.0 and < 2.0.0" }
