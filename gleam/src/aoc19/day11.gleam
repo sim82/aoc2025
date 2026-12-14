@@ -3,68 +3,61 @@ import gleam/dict
 import gleam/int
 import gleam/io
 import gleam/result
-import gleam/set
-import util/dir
-import util/vec
+import util/dir.{type Dir}
+import util/vec.{type Vec2, Vec2}
+
+type Turtle {
+  Turtle(canvas: dict.Dict(Vec2, Int), dir: Dir, pos: Vec2, phase: Bool)
+}
 
 pub fn main() -> Nil {
   let mem = intcode.read("19_11.txt")
 
-  let canvas = set.new()
-  let canvas = [vec.Vec2(0, 0)] |> set.from_list
-  let acc = #(False, canvas, dir.North, vec.Vec2(0, 0))
+  let turtle =
+    Turtle([#(Vec2(0, 0), 1)] |> dict.from_list, dir.North, Vec2(0, 0), False)
 
   let out =
     run_to_end_io(
-      intcode.Peripherals(mem, acc, 0, 0),
-      fn(ioacc) {
-        let canvas = ioacc.1
-        let pos = ioacc.3
-        let c = case set.contains(canvas, pos) {
-          True -> 1
-          False -> 0
-        }
-        #(ioacc, c)
+      intcode.Peripherals(mem, turtle, 0, 0),
+      fn(turtle) {
+        #(turtle, dict.get(turtle.canvas, turtle.pos) |> result.unwrap(0))
       },
-      fn(ioacc, v) {
-        let step = ioacc.0
-        case step {
+      fn(turtle, v) {
+        // let step = ioacc.0
+        case turtle.phase {
           False -> {
-            let canvas = ioacc.1
-            let dir = ioacc.2
-            let pos = ioacc.3
-            let color = case v {
-              0 -> set.delete(canvas, pos)
-              _ -> set.insert(canvas, pos)
-            }
-
-            #(#(True, color, dir, pos), True)
+            #(
+              Turtle(
+                dict.insert(turtle.canvas, turtle.pos, v),
+                turtle.dir,
+                turtle.pos,
+                True,
+              ),
+              True,
+            )
           }
           True -> {
-            let canvas = ioacc.1
-            let dir = ioacc.2
-            let pos = ioacc.3
-
             let dir = case v {
-              0 -> dir.rotate_ccw(dir)
-              _ -> dir.rotate_cw(dir)
+              0 -> dir.rotate_ccw(turtle.dir)
+              _ -> dir.rotate_cw(turtle.dir)
             }
-            let pos = dir.walk(pos, dir)
-            #(#(False, canvas, dir, pos), True)
+            let pos = dir.walk(turtle.pos, dir)
+
+            #(Turtle(turtle.canvas, dir, pos, False), True)
           }
         }
       },
     )
 
-  echo set.size(out.ioacc.1)
-  echo out.ioacc.1
+  echo dict.size(out.ioacc.canvas)
+  echo out.ioacc.canvas
 
-  int.range(0, 10, Nil, fn(_, y) {
+  int.range(-20, 20, Nil, fn(_, y) {
     let line =
-      int.range(0, 40, "", fn(s, x) {
-        let cj = case set.contains(out.ioacc.1, vec.Vec2(x, y)) {
-          True -> "#"
-          False -> " "
+      int.range(-40, 40, "", fn(s, x) {
+        let cj = case dict.get(out.ioacc.canvas, Vec2(x, y)) {
+          Ok(1) -> "#"
+          _ -> " "
         }
         s <> cj
       })
