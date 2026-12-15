@@ -50,3 +50,21 @@ pub fn draw_tiles(
     })
   stdout.execute(q |> list.reverse)
 }
+
+pub fn draw_string_tiles(tiles: dict.Dict(Vec2, String)) {
+  let #(columns, rows) = tty.window_size() |> result.unwrap(#(2, 2))
+
+  let min =
+    tiles |> dict.keys |> list.fold(Vec2(1_000_000, 100_000), vec.vec2_min)
+
+  let xmin = min.x
+  let ymin = min.y
+  let q =
+    int.range(ymin, ymin + rows, [command.Clear(terminal.All)], fn(acc, y) {
+      int.range(xmin, xmin + columns, acc, fn(acc, x) {
+        let c = dict.get(tiles, Vec2(x, y)) |> result.unwrap(" ")
+        [command.Print(c), command.MoveTo(x - xmin, y - ymin), ..acc]
+      })
+    })
+  stdout.execute(q |> list.reverse)
+}
