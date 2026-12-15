@@ -16,11 +16,6 @@ type Screen {
 }
 
 type RawTrace {
-  Rot
-  Move
-}
-
-type MidTrace {
   RotateCw(n: Int)
   Forward(n: Int)
 }
@@ -126,24 +121,21 @@ pub fn main() -> Nil {
   let trace =
     raw_trace
     |> list.reverse
+    // compress runs 
     |> list.fold([], fn(acc, t) {
       case acc {
-        [] -> {
-          case t {
-            Rot -> [RotateCw(1)]
-            Move -> [Forward(1)]
-          }
-        }
+        [] -> [t]
         [head, ..tail] ->
           case head, t {
-            RotateCw(n), Rot -> [RotateCw(n + 1), ..tail]
-            RotateCw(n), Move -> [Forward(1), RotateCw(n), ..tail]
-            Forward(n), Move -> [Forward(n + 1), ..tail]
-            Forward(n), Rot -> [RotateCw(1), Forward(n), ..tail]
+            RotateCw(n), RotateCw(m) -> [RotateCw(n + m), ..tail]
+            RotateCw(n), Forward(m) -> [Forward(m), RotateCw(n), ..tail]
+            Forward(n), Forward(m) -> [Forward(n + m), ..tail]
+            Forward(n), RotateCw(m) -> [RotateCw(m), Forward(n), ..tail]
           }
       }
     })
     |> echo
+    // covert to L R F
     |> list.map(fn(t) {
       case t {
         RotateCw(1) -> R
@@ -176,7 +168,7 @@ fn trace_forward(
         && { !set.contains(closed, next) || set.contains(intersections, next) }
       {
         True -> [
-          Move,
+          Forward(1),
           ..trace_forward(
             scaffolding,
             next,
@@ -187,7 +179,7 @@ fn trace_forward(
           )
         ]
         False -> [
-          Rot,
+          RotateCw(1),
           ..trace_forward(
             scaffolding,
             pos,
