@@ -1,15 +1,15 @@
-import aoc19/intcode.{run_to_end_io}
+import aoc19/intcode
 import gleam/dict
-import gleam/erlang/process
 import gleam/int
 import gleam/list
+import gleam/option.{type Option, None, Some}
+import gleam/pair
 import gleam/result
 import gleam/set
 import gleam/string
 import util/dir
 import util/term
 import util/vec.{type Vec2, Vec2}
-import yog/traversal
 
 type Screen {
   Screen(map: dict.Dict(Vec2, String), pos: Vec2)
@@ -24,6 +24,10 @@ type Trace {
   L
   R
   F(Int)
+}
+
+type Seg {
+  Seg(Trace, Trace)
 }
 
 pub fn main() -> Nil {
@@ -144,9 +148,207 @@ pub fn main() -> Nil {
         _ -> panic as "unhandled trace"
       }
     })
+
+  trace_to_string(trace)
+  |> echo
+
+  let pair_trace =
+    trace
+    |> list.sized_chunk(2)
+    |> list.map(fn(p) {
+      let assert [a, b] = p
+      Seg(a, b)
+    })
     |> echo
 
+  let assert Some(substrings) = coverage([], pair_trace, 3) |> echo
+
+  let substrings =
+    substrings.words
+    |> list.map(fn(substring) {
+      substring
+      |> list.flat_map(fn(seg) {
+        let Seg(a, b) = seg
+        [a, b]
+      })
+    })
+    |> echo
+
+  substrings |> list.map(trace_to_string) |> echo
+  // coverage([], "abcabc" |> string.to_graphemes, 3) |> echo
+  let assert Ok(matches) = match_substrings(trace, substrings) |> echo
+
+  let mem = dict.insert(mem, 0, 2)
+  let program =
+    list.fold(matches, "", fn(acc, m) {
+      let c = case m {
+        0 -> "A"
+        1 -> "B"
+        2 -> "C"
+        _ -> panic
+      }
+      acc <> c <> ","
+    })
+    |> string.remove_suffix(",")
+    <> "\n"
+
+  let program =
+    substrings
+    |> list.fold(program, fn(acc, substring) {
+      substring
+      |> list.fold(acc, fn(acc, s) {
+        let c = case s {
+          R -> "R"
+          L -> "L"
+          F(n) -> int.to_string(n)
+        }
+        acc <> c <> ","
+      })
+      |> string.remove_suffix(",")
+      <> "\n"
+    })
+  echo program
+
+  let program = program <> "n\n"
+  let out =
+    intcode.run_to_end_io(
+      intcode.Peripherals(mem, #(program, 0), 0, 0),
+      fn(acc) {
+        let #(program, out) = acc
+        case string.pop_grapheme(program) {
+          Ok(#(front, rest)) -> #(
+            #(rest, out),
+            codepoint(front) |> result.unwrap(0),
+          )
+          Error(_) -> panic
+        }
+      },
+      fn(acc, v) {
+        // echo v
+        #(#(acc.0, v), True)
+      },
+    )
+
+  echo out.ioacc.1
+
   Nil
+}
+
+fn codepoint(g: String) -> Result(Int, Nil) {
+  case string.to_utf_codepoints(g) {
+    [cp] -> Ok(string.utf_codepoint_to_int(cp))
+    _ -> Error(Nil)
+  }
+}
+
+fn match_substrings(
+  string: List(a),
+  substrings: List(List(a)),
+) -> Result(List(Int), Nil) {
+  // substrings |> list.index_fold(None, fn(acc, substring, i) {
+
+  // }
+
+  case string {
+    [] -> Ok([])
+    _ -> {
+      let r =
+        substrings
+        |> list.index_map(pair.new)
+        |> list.find_map(fn(si) {
+          list_match_head(string, si.0)
+          |> result.map(fn(rest) { #(si.1, rest) })
+        })
+
+      r
+      |> result.map(fn(ir) {
+        match_substrings(ir.1, substrings)
+        |> result.map(fn(rest) { [ir.0, ..rest] })
+      })
+      |> result.flatten
+    }
+  }
+}
+
+fn list_match_head(ref: List(a), q: List(a)) -> Result(List(a), Nil) {
+  case ref, q {
+    [r, ..rr], [q, ..qr] if r == q -> list_match_head(rr, qr)
+    r, [] -> Ok(r)
+    _, _ -> Error(Nil)
+  }
+}
+
+fn trace_to_string(trace: List(Trace)) -> String {
+  trace
+  |> list.fold("", fn(acc, t) {
+    case t {
+      R -> acc <> " R"
+      L -> acc <> " L"
+      F(n) -> acc <> " " <> int.to_string(n)
+    }
+  })
+}
+
+type Cover(a) {
+  Cover(cost: Int, words: List(List(a)))
+}
+
+fn coverage(words: List(List(a)), s: List(a), budget: Int) -> Option(Cover(a)) {
+  case s {
+    [] -> Some(Cover(0, []))
+    _ -> {
+      let branches =
+        splits(s)
+        |> list.filter_map(fn(split) {
+          try_split(words, split.0, split.1, budget) |> option.to_result(Nil)
+        })
+      case branches {
+        [] -> None
+        [best, ..rest] -> {
+          Some(list.fold(rest, best, cheaper))
+        }
+      }
+    }
+  }
+}
+
+fn cheaper(a: Cover(a), b: Cover(a)) -> Cover(a) {
+  case a.cost <= b.cost {
+    True -> a
+    False -> b
+  }
+}
+
+fn splits(list: List(a)) -> List(#(List(a), List(a))) {
+  int.range(1, list.length(list) + 1, [], fn(acc, length) {
+    [list.split(list, length), ..acc]
+  })
+}
+
+fn try_split(
+  words: List(List(a)),
+  prefix: List(a),
+  rest: List(a),
+  budget: Int,
+) -> Option(Cover(a)) {
+  // echo #(words, prefix) as "try"
+  case list.contains(words, prefix), budget > 0 {
+    True, _ -> reuse(coverage(words, rest, budget))
+    False, True -> buy(prefix, coverage([prefix, ..words], rest, budget - 1))
+    False, False -> None
+  }
+}
+
+fn reuse(cover: Option(Cover(a))) -> Option(Cover(a)) {
+  // echo cover as "reuse"
+  cover
+}
+
+fn buy(prefix: List(a), cover: Option(Cover(a))) -> Option(Cover(a)) {
+  // echo prefix as "buy"
+  option.map(cover, fn(cover) {
+    Cover(cover.cost + list.length(prefix), [prefix, ..cover.words])
+  })
 }
 
 fn trace_forward(
